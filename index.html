@@ -1,44 +1,602 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="scroll-smooth">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Library Management</title>
-  <link rel="stylesheet" href="style.css">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Library System</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        .feature-card:hover .feature-icon {
+            transform: scale(1.1);
+        }
+        .book-cover {
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            cursor: pointer;
+        }
+        .book-cover:hover {
+            transform: translateY(-10px) scale(1.05);
+            box-shadow: 0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);
+        }
+        .modal-backdrop {
+            background-color: rgba(0,0,0,0.5);
+        }
+        /* Styles for active tab */
+        .department-tab.active {
+            background-color: #4f46e5; /* indigo-600 */
+            color: white;
+        }
+    </style>
 </head>
-<body>
-  <main class="container">
-    <h1>Library Management System</h1>
+<body class="bg-gray-50 text-gray-800">
 
-    <!-- Add book form -->
-    <section>
-      <h2>Add a Book</h2>
-      <form id="book-form">
-        <label>Title: <input type="text" id="title" required></label><br><br>
-        <label>Author: <input type="text" id="author" required></label><br><br>
-        <label>Year: <input type="number" id="year"></label><br><br>
-        <button type="submit">Add Book</button>
-      </form>
+    <!-- Header -->
+    <header class="bg-white/80 backdrop-blur-lg fixed top-0 left-0 right-0 z-50 shadow-sm">
+        <div class="container mx-auto px-6 py-4 flex justify-between items-center">
+            <a href="#home" class="text-2xl font-bold text-indigo-600 flex items-center main-page-link">
+                <i data-lucide="library-big" class="mr-2"></i>
+                SmartLibrary
+            </a>
+            <nav class="hidden md:flex items-center space-x-8">
+                <a href="#home" class="text-gray-600 hover:text-indigo-600 transition main-page-link">Home</a>
+                <a href="#features" class="text-gray-600 hover:text-indigo-600 transition main-page-link">Features</a>
+                <a href="#browse" class="text-gray-600 hover:text-indigo-600 transition main-page-link">Browse</a>
+                <a href="#my-details" id="my-details-nav" class="hidden text-gray-600 hover:text-indigo-600 transition nav-link">My Details</a>
+                <a href="#contact" class="text-gray-600 hover:text-indigo-600 transition main-page-link">Contact</a>
+            </nav>
+            <div class="flex items-center space-x-4">
+                 <div id="auth-links">
+                    <button id="login-btn" class="hidden sm:inline-block bg-indigo-50 text-indigo-600 px-4 py-2 rounded-lg font-semibold hover:bg-indigo-100 transition">Log In</button>
+                    <button id="signup-btn" class="bg-indigo-600 text-white px-4 py-2 rounded-lg font-semibold hover:bg-indigo-700 transition">Sign Up</button>
+                 </div>
+                 <div id="user-links" class="hidden items-center space-x-4">
+                    <span id="user-greeting" class="font-semibold hidden lg:block"></span>
+                    <button id="logout-btn" class="bg-red-500 text-white px-4 py-2 rounded-lg font-semibold hover:bg-red-600 transition">Logout</button>
+                 </div>
+                 <button class="md:hidden" id="mobile-menu-button">
+                    <i data-lucide="menu"></i>
+                 </button>
+            </div>
+        </div>
+        <!-- Mobile Menu -->
+        <div id="mobile-menu" class="hidden md:hidden px-6 pb-4 bg-white/80 backdrop-blur-lg">
+            <a href="#home" class="block py-2 text-gray-600 hover:text-indigo-600 main-page-link">Home</a>
+            <a href="#features" class="block py-2 text-gray-600 hover:text-indigo-600 main-page-link">Features</a>
+            <a href="#browse" class="block py-2 text-gray-600 hover:text-indigo-600 main-page-link">Browse</a>
+            <a href="#my-details" id="my-details-nav-mobile" class="hidden py-2 text-gray-600 hover:text-indigo-600 nav-link">My Details</a>
+            <a href="#contact" class="block py-2 text-gray-600 hover:text-indigo-600 main-page-link">Contact</a>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <div id="main-view">
+        <section id="home" class="page-section pt-32 pb-20 bg-white">
+            <div class="container mx-auto px-6 text-center">
+                <div class="max-w-3xl mx-auto">
+                    <span class="text-indigo-500 bg-indigo-100 rounded-full px-3 py-1 text-sm font-semibold">Welcome to the Future of Reading</span>
+                    <h1 class="text-4xl md:text-6xl font-extrabold text-gray-900 mt-4 mb-6 leading-tight">Your Personal Library, Reimagined.</h1>
+                    <p class="text-lg text-gray-600 mb-8">Experience a seamless, intelligent, and deeply personalized library system. Find, borrow, and read like never before with our cutting-edge technology.</p>
+                </div>
+                <div class="mt-16 relative">
+                     <img src="https://images.unsplash.com/photo-1531988042231-d39a9cc12a9a?q=80&w=2070&auto=format&fit=crop" alt="Modern Library Interior" class="rounded-xl shadow-2xl mx-auto w-full max-w-5xl">
+                </div>
+            </div>
+        </section>
+
+        <!-- Book of the Week Section -->
+        <section id="book-of-the-week" class="page-section py-20 bg-indigo-50">
+            <div class="container mx-auto px-6">
+                <div class="text-center mb-12">
+                    <h2 class="text-4xl font-bold text-gray-900">📚 Book of the Week</h2>
+                    <p class="text-lg text-gray-600 mt-4 max-w-2xl mx-auto">Discover this week's most captivating read, hand-picked by our curators.</p>
+                </div>
+                <div class="flex flex-col md:flex-row items-center justify-center gap-12 bg-white p-8 rounded-xl shadow-lg">
+                    <div class="w-48 flex-shrink-0">
+                        <img src="https://placehold.co/300x450/4f46e5/ffffff?text=The+AI+Age" alt="The AI Age book cover" class="book-cover rounded-lg shadow-xl" data-book-id="1">
+                    </div>
+                    <div class="text-center md:text-left">
+                        <h3 class="text-3xl font-bold text-indigo-600">The AI Age</h3>
+                        <p class="text-gray-600 text-xl font-semibold mb-4">by Alex Turing</p>
+                        <p class="text-gray-700 max-w-lg mb-6">A groundbreaking exploration into the future of artificial intelligence, its impact on society, and the ethical dilemmas it presents. A must-read for anyone curious about tomorrow's world.</p>
+                        <button class="bg-indigo-600 text-white px-6 py-3 rounded-lg font-semibold hover:bg-indigo-700 transition" onclick="openBookModal(1)">View Details</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="features" class="page-section py-20">
+            <div class="container mx-auto px-6">
+                <div class="text-center mb-12">
+                    <h2 class="text-4xl font-bold text-gray-900">Next-Generation Library Features</h2>
+                </div>
+                <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+                    <!-- Features content -->
+                    <div class="feature-card bg-white p-8 rounded-xl shadow-lg hover:shadow-2xl transition-shadow duration-300">
+                        <div class="feature-icon bg-indigo-100 text-indigo-600 w-16 h-16 rounded-full flex items-center justify-center mb-6 transition-transform duration-300">
+                            <i data-lucide="brain-circuit" class="w-8 h-8"></i>
+                        </div>
+                        <h3 class="text-2xl font-bold mb-3">AI Recommendations</h3>
+                        <p class="text-gray-600">Our smart algorithm analyzes your reading history to suggest books you'll genuinely love.</p>
+                    </div>
+                    <div class="feature-card bg-white p-8 rounded-xl shadow-lg hover:shadow-2xl transition-shadow duration-300">
+                        <div class="feature-icon bg-green-100 text-green-600 w-16 h-16 rounded-full flex items-center justify-center mb-6 transition-transform duration-300">
+                             <i data-lucide="navigation" class="w-8 h-8"></i>
+                        </div>
+                        <h3 class="text-2xl font-bold mb-3">AR Navigation</h3>
+                        <p class="text-gray-600">Use your smartphone to navigate our library with an AR overlay guiding you to the right shelf.</p>
+                    </div>
+                    <div class="feature-card bg-white p-8 rounded-xl shadow-lg hover:shadow-2xl transition-shadow duration-300">
+                        <div class="feature-icon bg-red-100 text-red-600 w-16 h-16 rounded-full flex items-center justify-center mb-6 transition-transform duration-300">
+                            <i data-lucide="scan-line" class="w-8 h-8"></i>
+                        </div>
+                        <h3 class="text-2xl font-bold mb-3">Automated Checkout</h3>
+                        <p class="text-gray-600">No more lines. Simply walk through our smart gates and books are checked out automatically.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+        <!-- Browse by Department Section -->
+        <section id="browse" class="page-section py-20 bg-white">
+            <div class="container mx-auto px-6">
+                <div class="text-center mb-12">
+                    <h2 class="text-4xl font-bold text-gray-900">Browse by Department</h2>
+                    <p class="text-lg text-gray-600 mt-4 max-w-2xl mx-auto">Explore our vast collection curated by subject matter experts.</p>
+                </div>
+                <!-- Department Tabs -->
+                <div class="flex flex-wrap justify-center gap-2 md:gap-4 mb-8" id="department-tabs">
+                    <button class="department-tab active px-6 py-2 font-semibold rounded-full transition bg-gray-200 hover:bg-gray-300" data-department="tech">Technology</button>
+                    <button class="department-tab px-6 py-2 font-semibold rounded-full transition bg-gray-200 hover:bg-gray-300" data-department="science">Science</button>
+                    <button class="department-tab px-6 py-2 font-semibold rounded-full transition bg-gray-200 hover:bg-gray-300" data-department="history">History</button>
+                    <button class="department-tab px-6 py-2 font-semibold rounded-full transition bg-gray-200 hover:bg-gray-300" data-department="arts">Arts</button>
+                    <button class="department-tab px-6 py-2 font-semibold rounded-full transition bg-gray-200 hover:bg-gray-300" data-department="fiction">Fiction</button>
+                    <button class="department-tab px-6 py-2 font-semibold rounded-full transition bg-gray-200 hover:bg-gray-300" data-department="biography">Biography</button>
+                </div>
+                <!-- Book Grids -->
+                <div id="department-contents">
+                    <!-- The book covers will be dynamically generated here -->
+                </div>
+            </div>
+        </section>
+        <section id="contact" class="page-section py-20 bg-gray-900 text-white">
+            <div class="container mx-auto px-6">
+                <div class="text-center mb-12">
+                     <h2 class="text-4xl font-bold">Get In Touch</h2>
+                </div>
+                <div class="max-w-2xl mx-auto bg-gray-800 p-8 rounded-xl shadow-lg">
+                    <form action="#" method="POST">
+                        <div class="mb-6">
+                            <label for="email" class="block mb-2 font-medium text-gray-300">Email</label>
+                            <input type="email" id="email" name="email" class="w-full p-3 bg-gray-700 border border-gray-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                        </div>
+                        <div class="mb-6">
+                            <label for="message" class="block mb-2 font-medium text-gray-300">Message</label>
+                            <textarea id="message" name="message" rows="5" class="w-full p-3 bg-gray-700 border border-gray-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
+                        </div>
+                        <button type="submit" class="w-full bg-indigo-600 text-white p-4 rounded-lg font-semibold hover:bg-indigo-700 transition">Send</button>
+                    </form>
+                </div>
+            </div>
+        </section>
+    </div>
+    
+    <!-- My Details/Dashboard Section (Initially Hidden) -->
+    <section id="my-details" class="hidden pt-32 pb-20">
+        <div class="container mx-auto px-6">
+            <h1 class="text-4xl font-bold mb-8">My Details</h1>
+            <div class="bg-white p-8 rounded-xl shadow-lg">
+                <h2 class="text-2xl font-semibold mb-6">Currently Borrowed</h2>
+                <div id="borrowed-books-list" class="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    <!-- Borrowed books will be dynamically generated here -->
+                </div>
+                 <h2 class="text-2xl font-semibold mt-12 mb-6">Reading History</h2>
+                 <ul id="reading-history-list" class="space-y-3">
+                    <li class="p-3 bg-gray-100 rounded-md">Quantum Leap</li>
+                    <li class="p-3 bg-gray-100 rounded-md">Logic Lane</li>
+                 </ul>
+            </div>
+        </div>
     </section>
 
-    <!-- Search -->
-    <section>
-      <h2>Search Books</h2>
-      <input type="text" id="search" placeholder="Search by title or author">
-      <select id="filter">
-        <option value="all">All</option>
-        <option value="available">Available</option>
-        <option value="borrowed">Borrowed</option>
-      </select>
-    </section>
+    <!-- Modals -->
+    <!-- Login Modal -->
+    <div id="login-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center modal-backdrop">
+        <div class="bg-white rounded-lg shadow-2xl p-8 w-full max-w-md m-4">
+            <div class="flex justify-between items-center mb-6">
+                <h2 class="text-2xl font-bold">Log In</h2>
+                <button id="close-login-modal" class="text-gray-500 hover:text-gray-800 text-3xl leading-none">&times;</button>
+            </div>
+            <form id="login-form">
+                <div class="mb-4">
+                    <label for="login-email" class="block mb-2 font-medium">Email</label>
+                    <input type="email" id="login-email" class="w-full p-3 border rounded-lg" required>
+                </div>
+                <div class="mb-6">
+                    <label for="login-password" class="block mb-2 font-medium">Password</label>
+                    <input type="password" id="login-password" class="w-full p-3 border rounded-lg" required>
+                </div>
+                <button type="submit" class="w-full bg-indigo-600 text-white p-3 rounded-lg font-semibold hover:bg-indigo-700">Log In</button>
+            </form>
+        </div>
+    </div>
 
-    <!-- Book list -->
-    <section>
-      <h2>Book List</h2>
-      <div id="book-list"></div>
-    </section>
-  </main>
+    <!-- Signup Modal -->
+    <div id="signup-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center modal-backdrop">
+        <div class="bg-white rounded-lg shadow-2xl p-8 w-full max-w-md m-4">
+            <div class="flex justify-between items-center mb-6">
+                <h2 class="text-2xl font-bold">Create Account</h2>
+                <button id="close-signup-modal" class="text-gray-500 hover:text-gray-800 text-3xl leading-none">&times;</button>
+            </div>
+            <form id="signup-form">
+                 <div class="mb-4">
+                    <label for="signup-name" class="block mb-2 font-medium">Name</label>
+                    <input type="text" id="signup-name" class="w-full p-3 border rounded-lg" required>
+                </div>
+                <div class="mb-4">
+                    <label for="signup-email" class="block mb-2 font-medium">Email</label>
+                    <input type="email" id="signup-email" class="w-full p-3 border rounded-lg" required>
+                </div>
+                <div class="mb-6">
+                    <label for="signup-password" class="block mb-2 font-medium">Password</label>
+                    <input type="password" id="signup-password" class="w-full p-3 border rounded-lg" required>
+                </div>
+                <button type="submit" class="w-full bg-indigo-600 text-white p-3 rounded-lg font-semibold hover:bg-indigo-700">Sign Up</button>
+            </form>
+        </div>
+    </div>
 
-  <script src="script.js"></script>
+    <!-- Book Details Modal -->
+    <div id="book-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center modal-backdrop">
+        <div class="bg-white rounded-lg shadow-2xl p-8 w-full max-w-lg m-4">
+            <div class="flex justify-between items-start mb-6">
+                <div>
+                    <h2 id="book-modal-title" class="text-3xl font-bold"></h2>
+                    <p id="book-modal-author" class="text-gray-600 text-lg"></p>
+                </div>
+                <button id="close-book-modal" class="text-gray-500 hover:text-gray-800 text-3xl leading-none">&times;</button>
+            </div>
+            <div class="flex flex-col md:flex-row gap-6 mb-6">
+                <img id="book-modal-cover" src="" alt="Book Cover" class="w-32 md:w-40 h-auto rounded-lg shadow-md flex-shrink-0">
+                <div class="flex-grow">
+                    <p id="book-modal-summary" class="text-gray-700 mb-4"></p>
+                    <p id="book-modal-status" class="font-semibold text-lg"></p>
+                    <div id="book-modal-timing" class="mt-4"></div>
+                </div>
+            </div>
+            <button id="book-modal-action-btn" class="w-full bg-indigo-600 text-white p-3 rounded-lg font-semibold hover:bg-indigo-700 transition"></button>
+        </div>
+    </div>
+
+
+    <!-- Footer -->
+    <footer class="bg-gray-800 text-gray-400">
+        <div class="container mx-auto px-6 py-12">
+             <div class="text-center">
+                <p>&copy; 2025 SmartLibrary Systems. All Rights Reserved.</p>
+             </div>
+        </div>
+    </footer>
+
+    <script>
+        lucide.createIcons();
+
+        // State variables to manage user session
+        let isLoggedIn = false;
+        let userName = '';
+        let userId = ''; // Mocks a unique user ID
+        
+        // Elements
+        const mainView = document.getElementById('main-view');
+        const myDetailsView = document.getElementById('my-details');
+        
+        const authLinks = document.getElementById('auth-links');
+        const userLinks = document.getElementById('user-links');
+        const loginBtn = document.getElementById('login-btn');
+        const signupBtn = document.getElementById('signup-btn');
+        const logoutBtn = document.getElementById('logout-btn');
+        const userGreeting = document.getElementById('user-greeting');
+        
+        const loginModal = document.getElementById('login-modal');
+        const signupModal = document.getElementById('signup-modal');
+        const closeLoginModalBtn = document.getElementById('close-login-modal');
+        const closeSignupModalBtn = document.getElementById('close-signup-modal');
+
+        const loginForm = document.getElementById('login-form');
+        const signupForm = document.getElementById('signup-form');
+        
+        const myDetailsNav = document.getElementById('my-details-nav');
+        const myDetailsNavMobile = document.getElementById('my-details-nav-mobile');
+        
+        const mobileMenuButton = document.getElementById('mobile-menu-button');
+        const mobileMenu = document.getElementById('mobile-menu');
+
+        const pageViewLinks = document.querySelectorAll('.nav-link');
+        const mainPageLinks = document.querySelectorAll('.main-page-link');
+
+        const departmentTabs = document.getElementById('department-tabs');
+        const departmentContents = document.getElementById('department-contents');
+
+        // Book Modals
+        const bookModal = document.getElementById('book-modal');
+        const closeBookModalBtn = document.getElementById('close-book-modal');
+        const bookModalTitle = document.getElementById('book-modal-title');
+        const bookModalAuthor = document.getElementById('book-modal-author');
+        const bookModalSummary = document.getElementById('book-modal-summary');
+        const bookModalStatus = document.getElementById('book-modal-status');
+        const bookModalTiming = document.getElementById('book-modal-timing');
+        const bookModalCover = document.getElementById('book-modal-cover');
+        const bookModalActionBtn = document.getElementById('book-modal-action-btn');
+        const borrowedBooksList = document.getElementById('borrowed-books-list');
+        const readingHistoryList = document.getElementById('reading-history-list');
+
+        // Book Data (simulated database)
+        // 'status' can be 'available' or 'borrowed'
+        // 'borrowedBy' is the ID of the user who has the book
+        const booksData = [
+            { id: 1, title: 'The AI Age', author: 'Alex Turing', department: 'tech', cover: 'https://placehold.co/300x450/4f46e5/ffffff?text=The+AI+Age', summary: 'A groundbreaking exploration into the future of artificial intelligence, its impact on society, and the ethical dilemmas it presents.', status: 'available', borrowedBy: null, checkoutTime: null, returnTime: null },
+            { id: 2, title: 'Code Verse', author: 'Lana Code', department: 'tech', cover: 'https://placehold.co/300x450/4f46e5/ffffff?text=Code+Verse', summary: 'Dive deep into the art and science of programming. This book covers everything from basic syntax to advanced algorithms.', status: 'available', borrowedBy: null, checkoutTime: null, returnTime: null },
+            { id: 3, title: 'Cyber Realms', author: 'Max Security', department: 'tech', cover: 'https://placehold.co/300x450/4f46e5/ffffff?text=Cyber+Realms', summary: 'An essential guide to cybersecurity, protecting your data, and navigating the complex world of online threats.', status: 'available', borrowedBy: null, checkoutTime: null, returnTime: null },
+            { id: 4, title: 'Data Driven', author: 'Elara Bytes', department: 'tech', cover: 'https://placehold.co/300x450/4f46e5/ffffff?text=Data+Driven', summary: 'Learn how to harness the power of big data and analytics to make smarter decisions in business and life.', status: 'available', borrowedBy: null, checkoutTime: null, returnTime: null },
+            { id: 5, title: 'Networked', author: 'Simon Link', department: 'tech', cover: 'https://placehold.co/300x450/4f46e5/ffffff?text=Networked', summary: 'Discover the foundational principles of computer networking and how the internet truly works. A practical and engaging read.', status: 'available', borrowedBy: null, checkoutTime: null, returnTime: null },
+            { id: 6, title: 'Silicon Saga', author: 'Tech Historian', department: 'tech', cover: 'https://placehold.co/300x450/4f46e5/ffffff?text=Silicon+Saga', summary: 'A fascinating history of the personal computer, from garage startups to global tech giants.', status: 'available', borrowedBy: null, checkoutTime: null, returnTime: null },
+            { id: 7, title: 'Quantum Leap', author: 'Dr. Ava Chen', department: 'science', cover: 'https://placehold.co/300x450/10b981/ffffff?text=Quantum+Leap', summary: 'An accessible guide to the mind-bending world of quantum physics and its revolutionary implications.', status: 'available', borrowedBy: null, checkoutTime: null, returnTime: null },
+            { id: 8, title: 'The Cosmos', author: 'Neil Degrasse', department: 'science', cover: 'https://placehold.co/300x450/10b981/ffffff?text=The+Cosmos', summary: 'Journey through the universe, from the Big Bang to the future of space exploration.', status: 'available', borrowedBy: null, checkoutTime: null, returnTime: null },
+            { id: 9, title: 'Gene Code', author: 'Dr. Elias Bloom', department: 'science', cover: 'https://placehold.co/300x450/10b981/ffffff?text=Gene+Code', summary: 'Unravel the mysteries of DNA, genetics, and the future of bio-engineering.', status: 'available', borrowedBy: null, checkoutTime: null, returnTime: null },
+            { id: 10, title: 'Planet Earth', author: 'David Attenborough', department: 'science', cover: 'https://placehold.co/300x450/10b981/ffffff?text=Planet+Earth', summary: 'A stunning visual and factual tour of our planet\'s most beautiful and fragile ecosystems.', status: 'available', borrowedBy: null, checkoutTime: null, returnTime: null },
+            { id: 11, title: 'Ancient Empires', author: 'Historical Society', department: 'history', cover: 'https://placehold.co/300x450/f59e0b/ffffff?text=Ancient+Empires', summary: 'Chronicles the rise and fall of the world\'s most powerful ancient civilizations.', status: 'available', borrowedBy: null, checkoutTime: null, returnTime: null },
+            { id: 12, title: 'World Wars', author: 'Military Historian', department: 'history', cover: 'https://placehold.co/300x450/f59e0b/ffffff?text=World+Wars', summary: 'A detailed account of the events, battles, and key figures of the two World Wars.', status: 'available', borrowedBy: null, checkoutTime: null, returnTime: null },
+            { id: 13, title: 'The Revolution', author: 'Revolutionary Historian', department: 'history', cover: 'https://placehold.co/300x450/f59e0b/ffffff?text=The+Revolution', summary: 'An analysis of political and social revolutions that shaped the modern world.', status: 'available', borrowedBy: null, checkoutTime: null, returnTime: null },
+            { id: 14, title: 'Modern Art', author: 'Art Critic', department: 'arts', cover: 'https://placehold.co/300x450/8b5cf6/ffffff?text=Modern+Art', summary: 'A comprehensive look at the movements and masters of 20th and 21st-century art.', status: 'available', borrowedBy: null, checkoutTime: null, returnTime: null },
+            { id: 15, title: 'The Sculptors', author: 'Art Historian', department: 'arts', cover: 'https://placehold.co/300x450/8b5cf6/ffffff?text=The+Sculptors', summary: 'An illustrated history of sculpture, from ancient times to modern masterpieces.', status: 'available', borrowedBy: null, checkoutTime: null, returnTime: null },
+            { id: 16, title: 'The Dragon\'s Call', author: 'Fantasy Author', department: 'fiction', cover: 'https://placehold.co/300x450/ef4444/ffffff?text=The+Dragon\'s+Call', summary: 'An epic fantasy adventure set in a world of magic, dragons, and ancient prophecies.', status: 'available', borrowedBy: null, checkoutTime: null, returnTime: null },
+            { id: 17, title: 'Silent City', author: 'Mystery Writer', department: 'fiction', cover: 'https://placehold.co/300x450/ef4444/ffffff?text=Silent+City', summary: 'A thrilling mystery novel about a detective who must solve a case in a deserted city.', status: 'available', borrowedBy: null, checkoutTime: null, returnTime: null },
+            { id: 18, title: 'Living with Giants', author: 'Biographer', department: 'biography', cover: 'https://placehold.co/300x450/3b82f6/ffffff?text=Living+with+Giants', summary: 'The inspiring story of a life lived alongside some of the world\'s most influential leaders.', status: 'available', borrowedBy: null, checkoutTime: null, returnTime: null },
+            { id: 19, title: 'Mind Over Matter', author: 'Psychologist', department: 'biography', cover: 'https://placehold.co/300x450/3b82f6/ffffff?text=Mind+Over+Matter', summary: 'A deeply personal account of overcoming adversity and building mental resilience.', status: 'available', borrowedBy: null, checkoutTime: null, returnTime: null },
+        ];
+        
+        // Functions
+        const updateAuthUI = () => {
+            if (isLoggedIn) {
+                authLinks.classList.add('hidden');
+                userLinks.classList.remove('hidden');
+                userLinks.classList.add('flex');
+                userGreeting.textContent = Hi, ${userName}!;
+                myDetailsNav.classList.remove('hidden');
+                myDetailsNavMobile.classList.remove('hidden');
+            } else {
+                authLinks.classList.remove('hidden');
+                userLinks.classList.add('hidden');
+                userLinks.classList.remove('flex');
+                myDetailsNav.classList.add('hidden');
+                myDetailsNavMobile.classList.add('hidden');
+            }
+        };
+
+        const showView = (viewElement) => {
+            mainView.classList.add('hidden');
+            myDetailsView.classList.add('hidden');
+            viewElement.classList.remove('hidden');
+            window.scrollTo(0, 0);
+        };
+        
+        // Updates the My Details page with borrowed books and history
+        const updateMyDetailsUI = () => {
+            borrowedBooksList.innerHTML = '';
+            readingHistoryList.innerHTML = '';
+            
+            const borrowed = booksData.filter(book => book.status === 'borrowed' && book.borrowedBy === userId);
+            const history = booksData.filter(book => book.returnTime !== null);
+
+            // Populate currently borrowed books
+            if (borrowed.length === 0) {
+                borrowedBooksList.innerHTML = '<p class="text-gray-500 md:col-span-3">You have not borrowed any books yet.</p>';
+            } else {
+                borrowed.forEach(book => {
+                    const checkoutDate = new Date(book.checkoutTime);
+                    const dueDate = new Date(checkoutDate.getTime() + (21 * 24 * 60 * 60 * 1000)); // 3 weeks
+                    const now = new Date();
+                    const isOverdue = dueDate < now;
+                    const dateClass = isOverdue ? 'text-red-500' : 'text-green-600';
+                    
+                    const bookElement = `
+                        <div class="border rounded-lg p-4 flex flex-col">
+                            <h3 class="font-bold text-lg">${book.title}</h3>
+                            <p class="text-gray-600 text-sm mb-2">by ${book.author}</p>
+                            <p class="text-gray-600 text-sm mb-4">Checked out: ${checkoutDate.toLocaleDateString()}</p>
+                            <div class="mt-auto">
+                                <p class="text-sm font-semibold">Due Date: <span class="${dateClass}">${dueDate.toLocaleDateString()}</span></p>
+                                <button onclick="returnBook(${book.id})" class="w-full mt-2 bg-red-600 text-white py-2 rounded-lg hover:bg-red-700">Return</button>
+                            </div>
+                        </div>
+                    `;
+                    borrowedBooksList.innerHTML += bookElement;
+                });
+            }
+
+            // Populate reading history (simulated)
+            history.forEach(book => {
+                const historyItem = document.createElement('li');
+                historyItem.className = 'p-3 bg-gray-100 rounded-md';
+                historyItem.textContent = ${book.title} (Returned on: ${new Date(book.returnTime).toLocaleDateString()});
+                readingHistoryList.appendChild(historyItem);
+            });
+        };
+        
+        // Handles user login with mock data
+        const handleLogin = (name) => {
+            isLoggedIn = true;
+            userName = name;
+            userId = name.toLowerCase().replace(' ', '-'); // Simple mock ID
+            loginModal.classList.add('hidden');
+            signupModal.classList.add('hidden');
+            updateAuthUI();
+            updateMyDetailsUI();
+            showView(myDetailsView);
+        };
+
+        // Generates the book grid for a given department
+        const generateBookCards = (department) => {
+            const departmentBooks = booksData.filter(book => book.department === department);
+            let html = <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-6 lg:gap-8">;
+            
+            departmentBooks.forEach(book => {
+                html += `
+                    <div class="book-cover" onclick="openBookModal(${book.id})">
+                        <img src="${book.cover}" alt="Book Cover" class="w-full h-auto rounded-lg shadow-md">
+                    </div>
+                `;
+            });
+
+            html += </div>;
+            departmentContents.innerHTML = html;
+        };
+
+        // Opens the modal with book details
+        const openBookModal = (bookId) => {
+            const book = booksData.find(b => b.id === bookId);
+            if (!book) return;
+
+            bookModalTitle.textContent = book.title;
+            bookModalAuthor.textContent = by ${book.author};
+            bookModalSummary.textContent = book.summary;
+            bookModalCover.src = book.cover;
+            bookModalCover.alt = book.title + ' Cover';
+            
+            bookModalTiming.innerHTML = ''; // Clear previous timing info
+            bookModalActionBtn.classList.remove('hidden');
+
+            if (book.status === 'available') {
+                bookModalStatus.textContent = Status: Available;
+                bookModalStatus.classList.add('text-green-600');
+                bookModalStatus.classList.remove('text-red-500');
+                bookModalActionBtn.textContent = 'Borrow this Book';
+                bookModalActionBtn.onclick = () => borrowBook(bookId);
+            } else if (book.status === 'borrowed') {
+                const checkoutDate = new Date(book.checkoutTime);
+                const dueDate = new Date(checkoutDate.getTime() + (21 * 24 * 60 * 60 * 1000));
+                bookModalStatus.textContent = Status: Borrowed;
+                bookModalStatus.classList.add('text-red-500');
+                bookModalStatus.classList.remove('text-green-600');
+                bookModalActionBtn.classList.add('hidden');
+                bookModalTiming.innerHTML = `
+                    <p class="font-semibold text-gray-700">Checked out on: ${checkoutDate.toLocaleDateString()}</p>
+                    <p class="font-semibold text-gray-700">Due on: ${dueDate.toLocaleDateString()}</p>
+                `;
+            }
+            
+            bookModal.classList.remove('hidden');
+        };
+
+        // Simulates the borrowing process
+        const borrowBook = (bookId) => {
+            if (!isLoggedIn) {
+                alert('Please log in to borrow a book.');
+                bookModal.classList.add('hidden');
+                loginModal.classList.remove('hidden');
+                return;
+            }
+
+            const book = booksData.find(b => b.id === bookId);
+            if (!book || book.status === 'borrowed') {
+                alert('This book is already borrowed.');
+                return;
+            }
+
+            // Update book status
+            book.status = 'borrowed';
+            book.borrowedBy = userId;
+            book.checkoutTime = new Date().toISOString();
+            
+            alert(You have successfully borrowed "${book.title}". It is due on ${new Date(new Date().getTime() + (21 * 24 * 60 * 60 * 1000)).toLocaleDateString()}.);
+            
+            bookModal.classList.add('hidden');
+            updateMyDetailsUI();
+            generateBookCards('tech'); // Refresh the displayed department
+        };
+
+        // Simulates the return process
+        const returnBook = (bookId) => {
+            const book = booksData.find(b => b.id === bookId);
+            if (!book) return;
+
+            // Update book status
+            book.status = 'available';
+            book.returnTime = new Date().toISOString();
+            book.borrowedBy = null;
+            
+            alert(You have successfully returned "${book.title}".);
+            
+            updateMyDetailsUI();
+        };
+
+        // Event Listeners
+        loginBtn.addEventListener('click', () => loginModal.classList.remove('hidden'));
+        signupBtn.addEventListener('click', () => signupModal.classList.remove('hidden'));
+        closeLoginModalBtn.addEventListener('click', () => loginModal.classList.add('hidden'));
+        closeSignupModalBtn.addEventListener('click', () => signupModal.classList.add('hidden'));
+        closeBookModalBtn.addEventListener('click', () => bookModal.classList.add('hidden'));
+
+        loginForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            handleLogin('User');
+        });
+
+        signupForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const nameInput = document.getElementById('signup-name');
+            handleLogin(nameInput.value || 'User');
+        });
+
+        logoutBtn.addEventListener('click', () => {
+            isLoggedIn = false;
+            userName = '';
+            userId = '';
+            updateAuthUI();
+            showView(mainView);
+        });
+
+        mobileMenuButton.addEventListener('click', () => {
+            mobileMenu.classList.toggle('hidden');
+        });
+
+        pageViewLinks.forEach(link => {
+            link.addEventListener('click', (e) => {
+                e.preventDefault();
+                updateMyDetailsUI();
+                showView(myDetailsView);
+                mobileMenu.classList.add('hidden');
+            });
+        });
+        
+        mainPageLinks.forEach(link => {
+            link.addEventListener('click', (e) => {
+                showView(mainView);
+                mobileMenu.classList.add('hidden');
+            });
+        });
+
+        departmentTabs.addEventListener('click', (e) => {
+            if (e.target.matches('.department-tab')) {
+                const targetDepartment = e.target.dataset.department;
+
+                departmentTabs.querySelector('.active').classList.remove('active');
+                e.target.classList.add('active');
+
+                generateBookCards(targetDepartment);
+            }
+        });
+
+        // Initial UI setup
+        updateAuthUI();
+        showView(mainView);
+        generateBookCards('tech');
+    </script>
+    <script src="script.js"></script>
 </body>
 </html>
